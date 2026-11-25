@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'">
+  <title>Context Bridge</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">CB</div>
+        <div>
+          <div class="brand-name">Context Bridge</div>
+          <div class="brand-subtitle">Portable AI workspaces</div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <span class="privacy-chip"><span class="green-dot"></span> LOCAL-FIRST</span>
+        <span id="versionLabel" class="version-label">DESKTOP</span>
+      </div>
+    </header>
+
+    <main class="layout">
+      <aside class="left-column">
+        <section class="panel capture-panel">
+          <div class="section-heading">
+            <div>
+              <div class="eyebrow">CLAUDE WORKSPACE</div>
+              <h2>Capture a conversation</h2>
+              <p class="muted">Open Claude in the built-in browser, then capture the conversation you are viewing.</p>
+            </div>
+            <div class="orb"><span></span></div>
+          </div>
+          <div class="button-stack">
+            <button id="openClaudeButton" class="button button-primary">Open Claude Browser <span class="button-arrow">↗</span></button>
+            <button id="captureButton" class="button button-secondary">Capture current Claude chat</button>
+          </div>
+          <p class="microcopy">Capture is user-initiated. The app reads rendered message text only when you click Capture.</p>
+          <p id="status" class="status" role="status" aria-live="polite"></p>
+        </section>
+
+        <section class="panel ai-panel">
+          <div class="panel-title-row">
+            <div>
+              <div class="eyebrow">ON-DEMAND PROCESSING</div>
+              <h2>AI context engine</h2>
+            </div>
+            <span class="state-pill">NO LOCAL MODEL</span>
+          </div>
+          <p class="muted small">Summarize project state using Gemini or OpenRouter. No model runs in the background.</p>
+
+          <label for="primaryProvider">Primary provider</label>
+          <select id="primaryProvider" class="control">
+            <option value="gemini">Google Gemini API</option>
+            <option value="openrouter">OpenRouter Free Models</option>
+          </select>
+
+          <div class="provider-card">
+            <div class="provider-heading"><span class="provider-logo gemini-logo">G</span><h3>Google Gemini</h3><span id="geminiKeyState" class="key-state">Not configured</span></div>
+            <label for="geminiApiKey">API key</label>
+            <input id="geminiApiKey" class="control" type="password" autocomplete="off" spellcheck="false" placeholder="Paste Google AI Studio key">
+            <div class="field-row">
+              <div class="field-grow">
+                <label for="geminiModel">Model ID</label>
+                <input id="geminiModel" class="control readonly" type="text" value="gemini-3.8-flash" readonly>
+              </div>
+              <button id="clearGeminiKeyButton" class="text-button" type="button">Clear key</button>
+            </div>
+            <p class="microcopy">Get a key from <a href="https://aistudio.google.com/app/apikey">Google AI Studio</a>. Free access and quotas depend on the project and model.</p>
+          </div>
+
+          <div class="provider-card">
+            <div class="provider-heading"><span class="provider-logo router-logo">R</span><h3>OpenRouter</h3><span id="openRouterKeyState" class="key-state">Not configured</span></div>
+            <label for="openRouterApiKey">API key</label>
+            <input id="openRouterApiKey" class="control" type="password" autocomplete="off" spellcheck="false" placeholder="Paste OpenRouter key">
+            <div class="field-row">
+              <div class="field-grow">
+                <label for="openRouterModel">Free model route</label>
+                <input id="openRouterModel" class="control" type="text" value="openrouter/free" spellcheck="false">
+              </div>
+              <button id="clearOpenRouterKeyButton" class="text-button" type="button">Clear key</button>
+            </div>
+            <p class="microcopy">Get a key from <a href="https://openrouter.ai/keys">OpenRouter</a>. Use <code>openrouter/free</code> or a model ID ending in <code>:free</code>.</p>
+          </div>
+
+          <div class="consent-box">
+            <label class="check-row"><input id="allowAiSharing" type="checkbox"><span>Allow sending the best-effort redacted conversation to my configured AI provider(s) for summarization.</span></label>
+            <label class="check-row"><input id="autoSummarize" type="checkbox"><span>Automatically summarize after each capture (requires the consent option above).</span></label>
+          </div>
+          <div class="button-row">
+            <button id="saveAiSettingsButton" class="button button-muted">Save API settings</button>
+            <button id="testAiButton" class="button button-muted">Test primary key</button>
+          </div>
+          <button id="summarizeButton" class="button button-primary full-width">Generate AI context summary</button>
+          <p class="privacy-note">Privacy: AI calls happen only after consent and a manual or enabled automatic summary. The same text may be sent to both providers during fallback. Gemini free-tier data use and OpenRouter model-provider retention policies vary. API keys are encrypted using Windows DPAPI or macOS Keychain through the operating system. Never send credentials or sensitive personal data.</p>
+          <p id="aiStatus" class="status" role="status" aria-live="polite"></p>
+        </section>
+
+        <section class="panel sessions-panel">
+          <div class="panel-title-row"><div><div class="eyebrow">LOCAL LIBRARY</div><h2>Saved sessions</h2></div><span id="sessionCount" class="count-badge">0</span></div>
+          <div class="session-load-row">
+            <select id="savedSessions" class="control"><option value="">Choose a saved session</option></select>
+            <button id="loadButton" class="button button-muted small-button">Load</button>
+          </div>
+          <div class="session-footer-row"><p class="microcopy">Sessions are stored locally on this computer.</p><button id="openDataFolderButton" class="text-button" type="button">Open data folder ↗</button></div>
+        </section>
+      </aside>
+
+      <section class="right-column">
+        <section class="panel editor-panel">
+          <div class="editor-heading">
+            <div>
+              <div class="eyebrow">CURRENT WORKSPACE</div>
+              <h1>Conversation handoff</h1>
+              <p class="muted">Preserve what matters and continue in a fresh chat without repeating the setup.</p>
+            </div>
+            <span class="draft-tag">DRAFT</span>
+          </div>
+
+          <div class="form-grid two-up">
+            <div class="field">
+              <label for="sessionTitle">Session name</label>
+              <input id="sessionTitle" class="control" type="text" maxlength="160" placeholder="e.g. Payment Engine – JWT debugging">
+            </div>
+            <div class="field">
+              <label for="project">Project / subject</label>
+              <input id="project" class="control" type="text" maxlength="160" placeholder="Detected from the Claude chat title where possible">
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="objective">Current goal / next step</label>
+            <textarea id="objective" class="control textarea-short" rows="3" placeholder="Automatically extracted from the latest user message"></textarea>
+          </div>
+          <div class="field">
+            <label for="decisions">Important decisions and constraints</label>
+            <textarea id="decisions" class="control textarea-short" rows="3" placeholder="Potential requirements and decisions detected from your messages"></textarea>
+          </div>
+
+          <div class="field">
+            <div class="label-row"><label for="aiSummary">AI-generated project context</label><span class="mini-badge">STRUCTURED SUMMARY</span></div>
+            <textarea id="aiSummary" class="control summary-area" rows="12" placeholder="The context engine extracts project state, confirmed decisions, completed work, open issues, technical details and the next step."></textarea>
+            <p class="microcopy">Treat the AI summary as a draft. Review it for accuracy before handing it to another model.</p>
+          </div>
+
+          <div class="field">
+            <div class="label-row"><label for="transcript">Captured conversation</label><span id="messageHint" class="mini-badge">SOURCE TRANSCRIPT</span></div>
+            <textarea id="transcript" class="control transcript-area" rows="11" placeholder="Capture the open Claude chat, or paste a transcript manually."></textarea>
+            <p class="microcopy">Only messages rendered in Claude's open page can be captured. Long chats may have older messages unloaded by Claude.</p>
+          </div>
+
+          <div class="button-row editor-actions">
+            <button id="saveButton" class="button button-primary">Save session</button>
+            <button id="buildButton" class="button button-muted">Build handoff</button>
+            <button id="clearButton" class="button button-ghost">Clear form</button>
+          </div>
+        </section>
+
+        <section class="panel handoff-panel">
+          <div class="handoff-heading">
+            <div><div class="eyebrow">PORTABLE CONTEXT</div><h2>Handoff prompt</h2></div>
+            <span id="charCount" class="count-badge">0 characters</span>
+          </div>
+          <textarea id="handoff" class="control handoff-area" rows="10" readonly placeholder="Your portable handoff prompt will appear here."></textarea>
+          <div class="button-row handoff-actions">
+            <button id="copyButton" class="button button-primary" disabled>Copy handoff</button>
+            <button id="newChatButton" class="button button-muted" disabled>Copy & open new Claude chat <span>↗</span></button>
+            <button id="exportButton" class="button button-muted" disabled>Export JSON</button>
+          </div>
+        </section>
+
+        <footer class="app-footer"><span>Context Bridge Desktop · <span id="footerVersion">1.0.0</span></span><span>Local capture · Optional cloud summarization · No background model</span></footer>
+      </section>
+    </main>
+  </div>
+  <script src="renderer.js"></script>
+</body>
+</html>

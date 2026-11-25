@@ -1,0 +1,27 @@
+Context Bridge Desktop v1.0.1 - Update instructions
+
+This is a source update for the Windows/macOS desktop application.
+
+What this update changes:
+- Retries temporary HTTP 5xx and network failures with bounded exponential backoff.
+- Honors Retry-After when the provider supplies it.
+- If Gemini 3.8 Flash is overloaded, tries Gemini 3.6 Flash and then Gemini 3.5 Flash-Lite.
+- If Gemini still fails and both provider keys are configured, it tries OpenRouter (or Gemini when OpenRouter is primary).
+- Displays which provider/model produced the summary and reports failures from both configured providers.
+
+To run from source:
+1. Extract this folder.
+2. Install Node.js 22.12+ if not already installed.
+3. Open a terminal in this folder.
+4. Run: npm install
+5. Run: npm start
+
+To build a Windows installer, run on Windows:
+  npm run build:win
+
+To build a macOS package, run on macOS:
+  npm run build:mac
+
+The appId remains com.contextbridge.desktop. Installing the new packaged build over the old one should keep the existing app data directory, including saved sessions and securely stored API keys. Do not uninstall and choose any option that deletes app data. As a precaution, use the app's session export feature before updating if the sessions are important.
+
+This update cannot make a provider available while its servers are overloaded. It reduces the chance that a temporary 503 interrupts the workflow by retrying and trying alternate model/provider routes.

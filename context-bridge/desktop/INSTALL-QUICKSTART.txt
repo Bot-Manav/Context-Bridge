@@ -1,0 +1,32 @@
+CONTEXT BRIDGE DESKTOP v1.0.1 — DIRECT SETUP PACK
+
+WINDOWS 10/11
+1. Extract the whole ZIP to a normal folder.
+2. Double-click Setup-Windows.bat.
+3. Allow PowerShell to run when prompted. It installs a private Node.js 22 runtime,
+   downloads the app dependencies, creates a desktop shortcut, and launches the app.
+4. Later, use the Context Bridge desktop shortcut.
+
+To build a native Windows installer (.exe) on Windows, double-click
+Build-Windows-Installer.bat. The generated files appear in the app's release folder.
+
+macOS
+1. Extract the whole ZIP.
+2. In Finder, right-click Setup-macOS.command and choose Open. Confirm Open if macOS
+   warns about a downloaded script. (Alternatively run it from Terminal.)
+3. It installs a private Node.js 22 runtime, downloads app dependencies, creates
+   ~/Applications/Context Bridge.command, and launches the app.
+4. Later, double-click Context Bridge.command in ~/Applications.
+
+To build a native macOS DMG/ZIP on the Mac, right-click Build-macOS-Installer.command
+and choose Open. Output appears under ~/Applications/Context Bridge/release.
+
+NOTES
+- Internet is required for the initial Node.js and npm dependency downloads.
+- No administrator rights are normally required; all runtime/app files are installed
+  under your user profile.
+- This is a one-time setup/bootstrap, not a signed commercial installer.
+- A Windows .exe installer must be built on Windows. A macOS DMG must be built on macOS.
+- macOS builds are unsigned unless you configure Apple Developer ID signing and notarization.
+- Existing session data is kept in Electron's user-data directory and is not deleted by setup.
+- API keys and saved conversations are not included in this ZIP.

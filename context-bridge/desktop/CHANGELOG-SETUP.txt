@@ -1,0 +1,11 @@
+Context Bridge Desktop v1.0.1 — Direct Setup Pack
+
+This pack retains the v1.0.1 app source and adds one-click setup/bootstrap scripts:
+- Windows setup downloads a private Node.js 22 runtime, installs npm dependencies,
+  creates a desktop shortcut, and launches the app.
+- macOS setup downloads the matching private Node.js 22 runtime, installs npm
+  dependencies, creates a Finder-launchable .command shortcut, and launches the app.
+- Separate scripts build a Windows NSIS/portable installer or macOS DMG/ZIP on the
+  corresponding operating system.
+
+No application workflow or session format was intentionally changed.
